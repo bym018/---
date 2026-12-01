@@ -404,6 +404,39 @@ class EngineTestCase(unittest.TestCase):
             Evidence(left_lines=[4, 4], right_lines=[6, 6]),
         )
 
+    def test_line_endings_lf_crlf_cr_produce_identical_scores_and_lines(self) -> None:
+        lf_src = (
+            "# header\n"
+            "\n"
+            "def total_even(nums):\n"
+            "    acc = 0\n"
+            "    for n in nums:\n"
+            "        if n % 2 == 0:\n"
+            "            acc += n\n"
+            "    return acc\n"
+        )
+        crlf_src = lf_src.replace("\n", "\r\n")
+        cr_src = lf_src.replace("\n", "\r")
+
+        p_lf = prepare(self._write_bytes("lf.py", lf_src.encode("utf-8")), k=5)
+        p_crlf = prepare(self._write_bytes("crlf.py", crlf_src.encode("utf-8")), k=5)
+        p_cr = prepare(self._write_bytes("cr.py", cr_src.encode("utf-8")), k=5)
+
+        self.assertEqual(p_lf.index, p_crlf.index)
+        self.assertEqual(p_lf.index, p_cr.index)
+
+        res_cr = compare(p_lf, p_cr, min_features=3)
+        self.assertEqual(res_cr.unmasked.status, "ok")
+        self.assertEqual(res_cr.unmasked.score, 1.0)
+        self.assertEqual(res_cr.masked.score, 1.0)
+        self.assertEqual(
+            res_cr.unmasked.evidence[0],
+            Evidence(left_lines=[3, 3], right_lines=[3, 3]),
+        )
+        self.assertTrue(
+            any(ev.right_lines[1] >= 4 for ev in res_cr.unmasked.evidence)
+        )
+
     def test_evidence_deduplicates_identical_line_spans_and_caps_at_five(self) -> None:
         left = _make_prepared(
             [

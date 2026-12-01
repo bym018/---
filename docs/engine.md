@@ -41,7 +41,7 @@ compare(
 
 ## 2. 核心实现流程
 
-1. **静态读取与严格解码**：以二进制读取不超过 `200 KiB + 1` 字节，通过 `tokenize.detect_encoding` 识别 BOM 或编码声明并严格解码，全过程静态分析、不执行任何提交代码。
+1. **静态读取与严格解码**：以二进制读取不超过 `200 KiB + 1` 字节，通过 `tokenize.detect_encoding` 识别 BOM 或编码声明并严格解码，在语法检查与分词前统一换行符（将 `\r\n` 与旧式 `\r` 规范为 `\n`），全过程静态分析、不执行任何提交代码。
 2. **语法检查与词法规范化**：先调用 `ast.parse` 校验语法，再用 `tokenize.generate_tokens` 提取词法单元与起止行号：
    - 跳过 `COMMENT`、`NL`、`ENCODING`、`ENDMARKER`；
    - 保留 `NEWLINE`、`INDENT`、`DEDENT` 的类别，忽略具体缩进空格数；

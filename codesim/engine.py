@@ -134,12 +134,14 @@ def _read_and_decode(path: Path) -> str:
         ) from exc
 
     try:
-        return raw.decode(encoding, errors="strict")
+        source = raw.decode(encoding, errors="strict")
     except (UnicodeDecodeError, LookupError) as exc:
         raise InputError(
             "invalid_encoding",
             f"Failed to decode source with {encoding}: {exc}",
         ) from exc
+
+    return source.replace("\r\n", "\n").replace("\r", "\n")
 
 
 def _tokenize_and_normalize(source: str, filename: str) -> list[_NormToken]:
